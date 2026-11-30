@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { ChipButton, ChipStack, Confetti, CountUp, CountdownRing, Token, useCountUp } from '../components/stage';
-import { ConnectionPill, DifficultyChip, nameOf, useNow } from '../components/ui';
+import { ConnectionPill, DifficultyChip, formatNumber, nameOf, useNow } from '../components/ui';
 import { api } from '../lib/api';
 import { playerColors } from '../lib/colors';
 import { useGame } from '../lib/useGame';
@@ -300,7 +300,7 @@ function PredictWinner({
       <p className="muted">
         {locked
           ? 'Paris verrouillés — on verra après la finale.'
-          : `Tape un prénom. Tu peux changer jusqu’au verrouillage. +${pred.bonus} pts si tu as raison (peut changer le podium).`}
+          : `Choisis un joueur. Tu peux changer jusqu’au verrouillage. +${pred.bonus} pts si tu as raison (peut changer le podium).`}
       </p>
       <div className="predict-pick-grid">
         {state.players.map((p) => {
@@ -337,6 +337,7 @@ function Buzzer({ state, me, game }: { state: GameView; me: PlayerView; game: Us
   const [pressed, setPressed] = useState(false);
 
   let label = 'BUZZ';
+  let named = false;
   let hint = 'Attends la question…';
   if (s.status === 'asking') hint = lockedOut ? 'Tu es exclu de cette question' : 'Tape le plus vite possible !';
   else if (iWon) {
@@ -344,6 +345,7 @@ function Buzzer({ state, me, game }: { state: GameView; me: PlayerView; game: Us
     hint = 'Réponds à voix haute';
   } else if (s.status === 'locked') {
     label = nameOf(state.players, s.buzzPlayerId);
+    named = true;
     hint = 'a buzzé en premier';
   } else if (s.status === 'resolved') hint = 'Question terminée';
 
@@ -369,7 +371,8 @@ function Buzzer({ state, me, game }: { state: GameView; me: PlayerView; game: Us
           </div>
         )}
         <button
-          className={`buzzer ${iWon ? 'won' : ''} ${pressed && canBuzz ? 'pressed' : ''}`}
+          className={`buzzer ${iWon ? 'won' : ''} ${pressed && canBuzz ? 'pressed' : ''} ${named ? 'named' : ''}`}
+          style={named ? ({ '--len': label.length } as CSSProperties) : undefined}
           disabled={!canBuzz && !iWon}
           onPointerDown={buzz}
           onPointerUp={() => setPressed(false)}
@@ -584,7 +587,11 @@ function ClimaxPlayer({ state, me, game }: { state: GameView; me: PlayerView; ga
     return (
       <div className="play-body">
         {header}
-        <p className="muted">Tu n’as plus de points à miser, tu passes ce tour.</p>
+        <p className="muted">
+          {me.score > 0
+            ? 'Les paris étaient déjà clos, tu passes ce tour.'
+            : 'Tu n’as plus de points à miser, tu passes ce tour.'}
+        </p>
       </div>
     );
   }
@@ -710,7 +717,7 @@ function ClimaxPlayer({ state, me, game }: { state: GameView; me: PlayerView; ga
             <div className="bet-amount" style={{ color: result.correct ? 'var(--ok)' : 'var(--bad)' }}>
               {result.correct
                 ? `+${climaxWinDelta(result.wager, c.difficulty ?? 'hard', estimateClosestBoost(result.closest, result.correct))}${estimateClosestBoost(result.closest, result.correct) ? ` · ${climaxMultipleLabel(c.difficulty ?? 'hard', 1)}` : ''}`
-                : `-${result.wager}`}
+                : `−${result.wager}`}
             </div>
             <p>
               {result.correct ? 'Bien joué !' : 'Ta mise est perdue.'}
@@ -816,6 +823,5 @@ function ClimaxAnswering({
 }
 
 function formatEstimate(n: number): string {
-  if (!Number.isFinite(n)) return '—';
-  return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+  return formatNumber(n, Number.isInteger(n) ? 0 : (String(n).split('.')[1]?.length ?? 0));
 }
