@@ -631,7 +631,7 @@ function ClimaxPlayer({ state, me, game }: { state: GameView; me: PlayerView; ga
         />
         <div className="row">
           <button className="btn grow" onClick={() => setAmount(0)}>
-            Reprendre
+            Rien
           </button>
           <button className="btn grow" onClick={() => setAmount(Math.floor(max / 2))}>
             Moitié

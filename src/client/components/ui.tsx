@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { serverNow } from '../lib/clock';
 import type { Connection } from '../lib/useGame';
 import { POINTS } from '../../shared/types';
 import type { Difficulty, PlayerView } from '../../shared/types';
@@ -28,11 +29,11 @@ export function DifficultyChip({
   );
 }
 
-/** Re-renders every `ms` so countdowns stay live. */
+/** Server-clock time, re-rendering every `ms` so countdowns stay live. */
 export function useNow(ms = 500): number {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(serverNow);
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), ms);
+    const id = setInterval(() => setNow(serverNow()), ms);
     return () => clearInterval(id);
   }, [ms]);
   return now;
