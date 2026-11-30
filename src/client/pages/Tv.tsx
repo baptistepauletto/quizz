@@ -304,9 +304,21 @@ function Sprint({ state, colors }: { state: GameView; colors: Map<string, string
                   phase={s.status === 'resolved' ? 'resolved' : s.status === 'locked' ? 'locked' : 'asking'}
                 />
               )}
-              <div className="tv-prompt" style={{ '--len': q.prompt.length } as CSSProperties}>
-                {q.prompt}
-              </div>
+              {/* The host reads the question aloud; the text only shows up once it is resolved. */}
+              {s.status === 'resolved' ? (
+                <div className="tv-prompt" style={{ '--len': q.prompt.length } as CSSProperties}>
+                  {q.prompt}
+                </div>
+              ) : (
+                <div className="tv-listen">
+                  <span className="tv-listen-wave" aria-hidden="true">
+                    {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+                      <i key={i} style={{ '--i': i } as CSSProperties} />
+                    ))}
+                  </span>
+                  <span className="tv-listen-text">Écoutez bien…</span>
+                </div>
+              )}
             </>
           )}
         </div>

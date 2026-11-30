@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Logo } from '../components/Logo';
@@ -757,25 +757,24 @@ function ClimaxAnswering({
     : myAnswer ?? '';
   const [text, setText] = useState(String(initial));
 
+  // The phone owns the answer while typing/dragging: the server echo lags behind by the
+  // send debounce, so syncing from it would yank the slider back. Only reset on a new question.
+  const questionId = question?.id;
+  const seenQuestion = useRef(questionId);
   useEffect(() => {
-    if (estimate) {
-      const next =
-        myAnswer && Number.isFinite(Number(myAnswer.replace(',', '.')))
-          ? snapEstimate(Number(myAnswer.replace(',', '.')), estimate)
-          : mid;
-      setText(String(next));
-    } else {
-      setText(myAnswer ?? '');
-    }
-  }, [myAnswer, question?.id, estimate, mid]);
+    if (seenQuestion.current === questionId) return;
+    seenQuestion.current = questionId;
+    setText(String(initial));
+  }, [questionId, initial]);
 
+  const send = game.send;
   useEffect(() => {
     if (wager <= 0) return;
     const t = setTimeout(() => {
-      game.send({ t: 'answer', text });
+      send({ t: 'answer', text });
     }, 280);
     return () => clearTimeout(t);
-  }, [text, wager, game]);
+  }, [text, wager, send]);
 
   return (
     <div className="play-body">
