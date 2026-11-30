@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClientMessage, HelloMessage, ServerMessage } from '../../shared/protocol';
 import type { GameEvent, GameView } from '../../shared/types';
+import { noteServerTime } from './clock';
 
 export type Connection = 'connecting' | 'open' | 'closed';
 export interface GameError {
@@ -77,6 +78,7 @@ export function useGame({ hello, onEvent }: Options): UseGame {
           setError(null);
           setPlayerId(msg.playerId ?? null);
         } else if (msg.t === 'state') {
+          noteServerTime(msg.now);
           setState(msg.state);
           setSynced(true);
         } else if (msg.t === 'event') {

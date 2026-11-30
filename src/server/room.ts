@@ -290,7 +290,7 @@ export class Room {
   private sendState(conn: Conn): void {
     if (!conn.role) return;
     const state = this.game ? viewFor(this.game, conn.role, conn.playerId) : null;
-    this.send(conn, { t: 'state', state });
+    this.send(conn, { t: 'state', state, now: Date.now() });
   }
 
   private broadcast(msg: ServerMessage): void {

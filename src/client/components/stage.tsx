@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { serverNow } from '../lib/clock';
 import { initialOf } from '../lib/colors';
 import { useNow } from './ui';
 
@@ -101,7 +102,7 @@ export function Confetti({ colors, count = 90, duration = 3.2 }: { colors: reado
 export function CountdownRing({ until, className = '' }: { until: number | null; className?: string }) {
   const now = useNow(100);
   const total = useRef<{ until: number | null; ms: number }>({ until: null, ms: 1 });
-  if (until && total.current.until !== until) total.current = { until, ms: Math.max(1, until - Date.now()) };
+  if (until && total.current.until !== until) total.current = { until, ms: Math.max(1, until - serverNow()) };
   const leftMs = until ? Math.max(0, until - now) : 0;
   const frac = Math.min(1, leftMs / total.current.ms);
   const seconds = Math.ceil(leftMs / 1000);

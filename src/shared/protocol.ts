@@ -58,6 +58,7 @@ export type ClientMessage = HelloMessage | PlayerMessage | HostCommand;
 
 export type ServerMessage =
   | { t: 'hello.ok'; role: Role; playerId?: string }
-  | { t: 'state'; state: GameView | null }
+  /** `now` is the server clock at send time: deadlines in the state are on that clock, not the device's. */
+  | { t: 'state'; state: GameView | null; now: number }
   | { t: 'event'; event: GameEvent }
   | { t: 'error'; code: 'auth' | 'join' | 'command' | 'bad'; message: string };
